@@ -7,13 +7,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Contrato que usan los ViewModels. No expone entidades de Room ni DTO de
- * Retrofit: solo modelos de dominio.
+ * Contrato que usan los ViewModels. No expone entidades de Room ni documentos de
+ * Firestore: solo modelos de dominio. Todas las operaciones actúan sobre la cuenta activa.
  */
 interface RecordatorioRepository {
     val categorias: List<Categoria>
 
-    /** Recordatorios locales (Room), filtrados y ordenados según las preferencias (DataStore). */
     fun observarRecordatorios(): Flow<List<Recordatorio>>
     fun observarRecordatorio(id: String): Flow<Recordatorio?>
 
@@ -23,6 +22,15 @@ interface RecordatorioRepository {
 
     val estadoSincronizacion: StateFlow<EstadoSincronizacion>
     fun sincronizar()
+
+    /** Cantidad de cambios sin subir de la cuenta activa (para avisar antes de cerrar sesión). */
+    suspend fun contarPendientes(): Int
+
+    /** Cierra la sesión y limpia del dispositivo los datos ya respaldados de esa cuenta. */
+    suspend fun cerrarSesion()
+
+    /** Prueba de autorización: intenta leer y escribir datos de otra cuenta en la nube. */
+    suspend fun probarAccesoAOtraCuenta(uidAjeno: String): List<String>
 }
 
 data class EstadoSincronizacion(

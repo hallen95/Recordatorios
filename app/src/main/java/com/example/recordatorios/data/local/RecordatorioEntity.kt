@@ -1,12 +1,16 @@
 package com.example.recordatorios.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /** Esquema de la tabla de Room. Solo lo conoce la capa de datos. */
-@Entity(tableName = "recordatorios")
+@Entity(tableName = "recordatorios", indices = [Index("uid")])
 data class RecordatorioEntity(
-    @PrimaryKey val id: String,          // UUID generado en el dispositivo: estable entre local y remoto
+    @PrimaryKey val id: String,          // UUID: el mismo id en Room y en Firestore
+    @ColumnInfo(defaultValue = "")
+    val uid: String,                     // cuenta dueña del registro (Firebase Auth)
     val titulo: String,
     val descripcion: String?,
     val categoriaId: Int,

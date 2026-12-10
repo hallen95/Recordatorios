@@ -5,12 +5,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -28,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.recordatorios.data.remoto.ModoServidor
 import com.example.recordatorios.model.OrdenRecordatorios
 import com.example.recordatorios.model.TemaApp
 import com.example.recordatorios.ui.componentes.IndicadorCarga
@@ -59,10 +64,23 @@ fun PantallaAjustes(
             return@Scaffold
         }
         val prefs = uiState.preferencias
+        uiState.confirmarCierre?.let { pendientes ->
+            AlertDialog(
+                onDismissRequest = { viewModel.onCancelarCierre() },
+                title = { Text("¿Cerrar sesión?") },
+                text = {
+                    Text("Tenés $pendientes cambio(s) sin sincronizar. Quedarán guardados en este dispositivo " +
+                        "solo para tu cuenta y se subirán cuando vuelvas a iniciar sesión con conexión.")
+                },
+                confirmButton = { TextButton(onClick = { viewModel.onConfirmarCierre() }) { Text("Cerrar sesión") } },
+                dismissButton = { TextButton(onClick = { viewModel.onCancelarCierre() }) { Text("Cancelar") } }
+            )
+        }
         Column(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -113,25 +131,48 @@ fun PantallaAjustes(
             }
 
             HorizontalDivider()
-            Text("Servicio remoto", style = MaterialTheme.typography.titleMedium)
-            Text("URL base: ${uiState.urlBase}", style = MaterialTheme.typography.bodySmall)
-            if (uiState.usaServidorSimulado) {
+            Text("Cuenta (Firebase Authentication)", style = MaterialTheme.typography.titleMedium)
+            SelectionContainer {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Correo: ${uiState.email ?: "-"}", style = MaterialTheme.typography.bodyMedium)
+                    Text("UID: ${uiState.uid ?: "-"}", style = MaterialTheme.typography.bodySmall)
+                    Text("Datos en la nube: ${uiState.raizFirestore}/{uid}/reminders",
+                        style = MaterialTheme.typography.bodySmall)
+                    Text("Versión ${uiState.version} · ${uiState.entorno}",
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Button(onClick = { viewModel.onCerrarSesion() }, modifier = Modifier.fillMaxWidth()) {
+                Text("Cerrar sesión")
+            }
+
+            HorizontalDivider()
+            Text("Prueba de seguridad", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Intenta leer y escribir los recordatorios de otra cuenta. Las reglas de Firestore deben bloquearlo.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            OutlinedTextField(
+                value = uiState.pruebaSeguridad.uidAjeno,
+                onValueChange = { viewModel.onUidAjenoCambiado(it) },
+                label = { Text("UID de otra cuenta") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedButton(
+                onClick = { viewModel.onProbarAccesoAjeno() },
+                enabled = uiState.pruebaSeguridad.uidAjeno.isNotBlank() && !uiState.pruebaSeguridad.enCurso,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (uiState.pruebaSeguridad.enCurso) "Probando…" else "Intentar acceder a esa cuenta")
+            }
+            uiState.pruebaSeguridad.resultados.forEach { linea ->
                 Text(
-                    "Servidor simulado activo · ${uiState.registrosEnServidor} registro(s) en el servidor",
-                    style = MaterialTheme.typography.bodySmall
-                )
-                SelectorOpciones(
-                    titulo = "Respuesta del servidor (pruebas)",
-                    opciones = ModoServidor.entries,
-                    seleccionada = uiState.modoServidor,
-                    etiquetaDe = { it.etiqueta },
-                    onSeleccionar = { viewModel.onModoServidorSeleccionado(it) },
-                    mensajeError = null
-                )
-                Text(
-                    "La falta de conexión se prueba activando el modo avión del emulador.",
+                    linea,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (linea.contains("BLOQUEADO")) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.error
                 )
             }
         }

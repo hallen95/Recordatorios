@@ -1,14 +1,14 @@
 package com.example.recordatorios.data
 
 import com.example.recordatorios.data.local.RecordatorioEntity
-import com.example.recordatorios.data.remoto.RecordatorioDto
+import com.example.recordatorios.data.remoto.RecordatorioRemoto
 import com.example.recordatorios.model.EstadoRecordatorio
 import com.example.recordatorios.model.EstadoSync
 import com.example.recordatorios.model.Prioridad
 import com.example.recordatorios.model.Recordatorio
 
 // Funciones de mapeo explícitas entre capas:
-//   DTO (contrato remoto)  <->  Entity (esquema Room)  ->  Recordatorio (dominio/UI)
+//   RecordatorioRemoto (Firestore)  <->  RecordatorioEntity (Room)  ->  Recordatorio (dominio/UI)
 
 /** Entity -> dominio. Valores desconocidos en la base usan un valor seguro. */
 fun RecordatorioEntity.aDominio(): Recordatorio = Recordatorio(
@@ -25,9 +25,10 @@ fun RecordatorioEntity.aDominio(): Recordatorio = Recordatorio(
     errorSync = errorSync
 )
 
-/** Entity -> DTO, para enviar al servicio. */
-fun RecordatorioEntity.aDto(): RecordatorioDto = RecordatorioDto(
+/** Entity -> documento de Firestore. */
+fun RecordatorioEntity.aRemoto(): RecordatorioRemoto = RecordatorioRemoto(
     id = id,
+    ownerUid = uid,
     titulo = titulo,
     descripcion = descripcion,
     categoriaId = categoriaId,
@@ -40,18 +41,19 @@ fun RecordatorioEntity.aDto(): RecordatorioDto = RecordatorioDto(
 )
 
 /**
- * DTO -> Entity, al recibir datos del servicio. Devuelve null si el DTO no
- * cumple el contrato (así un dato remoto inválido nunca llega a Room ni a la UI).
+ * Documento de Firestore -> Entity. Devuelve null si el documento no cumple el contrato
+ * o no pertenece a la cuenta: así un dato remoto inválido nunca llega a Room ni a la UI.
  */
-fun RecordatorioDto.aEntidadSincronizada(): RecordatorioEntity? {
-    val idValido = id?.takeIf { it.isNotBlank() } ?: return null
+fun RecordatorioRemoto.aEntidadSincronizada(uidEsperado: String): RecordatorioEntity? {
+    if (ownerUid != uidEsperado) return null
     val tituloValido = titulo?.takeIf { it.isNotBlank() } ?: return null
     val categoria = DatosSimulados.categoriaPorId(categoriaId) ?: return null
     val prioridadValida = Prioridad.desdeCodigo(prioridad) ?: return null
     val estadoValido = EstadoRecordatorio.desdeCodigo(estado) ?: return null
     val creado = fechaCreacion ?: System.currentTimeMillis()
     return RecordatorioEntity(
-        id = idValido,
+        id = id,
+        uid = uidEsperado,
         titulo = tituloValido,
         descripcion = descripcion,
         categoriaId = categoria.id,
@@ -65,10 +67,3 @@ fun RecordatorioDto.aEntidadSincronizada(): RecordatorioEntity? {
         existeEnServidor = true
     )
 }
-
-/** Dominio -> DTO (solo para sembrar el servidor simulado con los ejemplos). */
-fun Recordatorio.aDto(): RecordatorioDto = RecordatorioDto(
-    id = id, titulo = titulo, descripcion = descripcion, categoriaId = categoria.id,
-    prioridad = prioridad.codigo, estado = estado.codigo, fechaCreacion = fechaCreacion,
-    fechaActualizacion = fechaCreacion, fechaLimite = fechaLimite, ubicacion = ubicacion
-)

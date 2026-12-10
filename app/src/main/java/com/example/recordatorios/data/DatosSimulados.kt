@@ -6,7 +6,7 @@ import com.example.recordatorios.model.EstadoRecordatorio
 import com.example.recordatorios.model.Prioridad
 import com.example.recordatorios.model.Recordatorio
 
-/** Catálogo fijo de categorías y datos de ejemplo (siembran el servidor simulado y los @Preview). */
+/** Catálogo fijo de categorías y datos de ejemplo para los @Preview. */
 object DatosSimulados {
 
     private val trabajo = Categoria(1, "Trabajo")

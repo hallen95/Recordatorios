@@ -1,0 +1,4 @@
+<resources>
+    <!-- La variante debug se instala como una app separada con otro nombre. -->
+    <string name="app_name">Recordatorios DEV</string>
+</resources>

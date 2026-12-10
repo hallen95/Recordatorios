@@ -13,3 +13,11 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Firma de la versión release (credenciales locales, nunca en el repositorio)
+keystore.properties
+*.jks
+*.keystore
+# Artefactos de entrega
+/release-artifacts
+Claude outputs/

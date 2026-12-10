@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "856448118178",
+    "project_id": "recordatorio-fac15",
+    "storage_bucket": "recordatorio-fac15.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:856448118178:android:7a7db6330722ab5557d6fb",
+        "android_client_info": {
+          "package_name": "com.example.recordatorios"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB-zIZ21dE9QLurC-wkrjASFWYKahaCK1A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:856448118178:android:4e169e1eff7ed57d57d6fb",
+        "android_client_info": {
+          "package_name": "com.example.recordatorios.debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB-zIZ21dE9QLurC-wkrjASFWYKahaCK1A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
