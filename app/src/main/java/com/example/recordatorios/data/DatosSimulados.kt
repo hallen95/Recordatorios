@@ -6,6 +6,7 @@ import com.example.recordatorios.model.EstadoRecordatorio
 import com.example.recordatorios.model.Prioridad
 import com.example.recordatorios.model.Recordatorio
 
+/** Catálogo fijo de categorías y datos de ejemplo (siembran el servidor simulado y los @Preview). */
 object DatosSimulados {
 
     private val trabajo = Categoria(1, "Trabajo")
@@ -13,24 +14,8 @@ object DatosSimulados {
     private val estudio = Categoria(3, "Estudio")
     private val salud = Categoria(4, "Salud")
 
-    // List: datos simulados
-    val recordatorios: List<Recordatorio> = listOf(
-        Recordatorio(1, "Entregar informe mensual", trabajo, Prioridad.Alta,
-            EstadoRecordatorio.Pendiente, fechaLimite = "12/12/2026"),
-        Recordatorio(2, "Comprar regalo de cumpleaños", personal, Prioridad.Media,
-            EstadoRecordatorio.EnProgreso),
-        Recordatorio(3, "Estudiar para el parcial", estudio, Prioridad.Alta,
-            EstadoRecordatorio.EnProgreso, descripcion = "Unidades 1 a 3"),
-        Recordatorio(4, "Turno con el médico", salud, Prioridad.Media,
-            EstadoRecordatorio.Pendiente, ubicacion = "Clínica Central"),
-        Recordatorio(5, "Responder correos", trabajo, Prioridad.Baja,
-            EstadoRecordatorio.Completado),
-        Recordatorio(6, "Ir al gimnasio", salud, Prioridad.Baja,
-            EstadoRecordatorio.Pendiente)
-    )
-
-    // Set: categorías sin repetir (Trabajo y Salud aparecen dos veces en la lista)
-    val categorias: Set<Categoria> = recordatorios.map { it.categoria }.toSet()
+    // Set: categorías sin repetir
+    val categorias: Set<Categoria> = linkedSetOf(trabajo, personal, estudio, salud)
 
     // Map: cada categoría asociada a un color
     val coloresPorCategoria: Map<Categoria, Color> = mapOf(
@@ -40,10 +25,22 @@ object DatosSimulados {
         salud to Color(0xFF43A047)
     )
 
-    // Filtros por estado y por prioridad
-    fun filtrarPorEstado(estado: EstadoRecordatorio): List<Recordatorio> =
-        recordatorios.filter { it.estado == estado }
+    fun categoriaPorId(id: Int?): Categoria? = categorias.find { it.id == id }
 
-    fun filtrarPorPrioridad(prioridad: Prioridad): List<Recordatorio> =
-        recordatorios.filter { it.prioridad == prioridad }
+    private const val BASE = 1_765_000_000_000L // fecha fija para los ejemplos
+
+    val recordatorios: List<Recordatorio> = listOf(
+        Recordatorio("ejemplo-1", "Entregar informe mensual", trabajo, Prioridad.Alta,
+            EstadoRecordatorio.Pendiente, BASE + 1, fechaLimite = "12/12/2026"),
+        Recordatorio("ejemplo-2", "Comprar regalo de cumpleaños", personal, Prioridad.Media,
+            EstadoRecordatorio.EnProgreso, BASE + 2),
+        Recordatorio("ejemplo-3", "Estudiar para el parcial", estudio, Prioridad.Alta,
+            EstadoRecordatorio.EnProgreso, BASE + 3, descripcion = "Unidades 1 a 3"),
+        Recordatorio("ejemplo-4", "Turno con el médico", salud, Prioridad.Media,
+            EstadoRecordatorio.Pendiente, BASE + 4, ubicacion = "Clínica Central"),
+        Recordatorio("ejemplo-5", "Responder correos", trabajo, Prioridad.Baja,
+            EstadoRecordatorio.Completado, BASE + 5),
+        Recordatorio("ejemplo-6", "Ir al gimnasio", salud, Prioridad.Baja,
+            EstadoRecordatorio.Pendiente, BASE + 6)
+    )
 }

@@ -1,0 +1,10 @@
+# Copiá estas líneas en local.properties (ese archivo no se sube al repositorio).
+# No incluir credenciales, tokens ni secretos reales.
+
+# URL base del servicio de recordatorios. Debe terminar en "/".
+api.baseUrl=https://recordatorios.simulado/api/
+
+# true  = usa el servidor simulado incluido en la app (no requiere backend).
+# false = envía las solicitudes a api.baseUrl (por ejemplo, un json-server propio:
+#         api.baseUrl=http://10.0.2.2:3000/ desde el emulador).
+api.usarServidorSimulado=true
