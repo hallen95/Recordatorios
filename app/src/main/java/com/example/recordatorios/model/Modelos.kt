@@ -31,11 +31,3 @@ data class Recordatorio(
     val fechaLimite: String? = null,   // opcional
     val ubicacion: String? = null      // opcional (se usará en módulos siguientes)
 )
-
-// Estados de la pantalla de la aplicación
-sealed interface EstadoUi {
-    data object Cargando : EstadoUi
-    data class Exito(val recordatorios: List<Recordatorio>) : EstadoUi
-    data object Vacio : EstadoUi
-    data class Error(val mensaje: String) : EstadoUi
-}
